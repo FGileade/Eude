@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="game-build" content="dev">
+<meta name="theme-color" content="#0b0f1a">
+<title>Eude · A Fuga de Ir Hevel · A Última Jornada</title>
+<link rel="icon" href="/icons/icon-32x32.png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon-180x180.png">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0b0f1a;color:#eef2fb;font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+body{display:flex;flex-direction:column;align-items:center;padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) env(safe-area-inset-bottom,0) env(safe-area-inset-left,0);user-select:none;-webkit-user-select:none}
+#topo{width:100%;max-width:1080px;display:flex;align-items:center;gap:8px;padding:6px 10px}
+#stat{flex:1;font-size:13px;color:#cfd8ec;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btn{min-height:40px;min-width:40px;padding:6px 14px;border:2px solid #8ea4d8;border-radius:10px;background:#18213a;color:#fff;font:600 15px system-ui,sans-serif;cursor:pointer}
+.btn:focus-visible{outline:3px solid #f2c230;outline-offset:2px}
+.btn.pri{background:#f2c230;border-color:#fff1b8;color:#1a1300}
+#palco{position:relative;width:100%;max-width:1080px;flex:1 1 auto;display:flex;align-items:center;justify-content:center;min-height:0}
+#cv{display:block;width:100%;height:auto;max-height:100%;aspect-ratio:3/2;object-fit:contain;image-rendering:pixelated;image-rendering:crisp-edges;background:#000;border:2px solid #4f5d80;touch-action:none}
+.ov{position:absolute;inset:0;overflow:auto;display:flex;align-items:center;justify-content:center;background:rgba(5,8,16,.82);padding:12px}
+.ov[hidden]{display:none}
+.card{max-width:520px;width:100%;background:#121a2e;border:2px solid #f2c230;border-radius:14px;padding:18px;display:grid;gap:12px;text-align:center}
+.card h1,.card h2{margin:0;color:#f2c230;font-size:22px}
+.card p{margin:0;color:#dfe6f6}
+.card ul{margin:0;padding:0;list-style:none;display:grid;gap:4px;text-align:left;font-size:14px;color:#dfe6f6}
+.card ul b{color:#fff}
+.acoes{display:grid;gap:8px}
+#toque{width:100%;max-width:1080px;display:none;justify-content:space-between;align-items:center;padding:8px 18px 14px;gap:12px}
+body.toque #toque{display:flex}
+#cruz{position:relative;width:150px;height:150px;touch-action:none}
+#cruz button{position:absolute;width:52px;height:52px;border:2px solid #9fb2e0;border-radius:10px;background:#1b2542;color:#fff;font-size:20px;touch-action:none}
+#cruz [data-d=up]{left:49px;top:0}#cruz [data-d=down]{left:49px;bottom:0}#cruz [data-d=left]{left:0;top:49px}#cruz [data-d=right]{right:0;top:49px}
+#cruz button.on,#botoes button.on{background:#f2c230;color:#1a1300;border-color:#fff1b8}
+#botoes{display:flex;gap:16px;align-items:center}
+#botoes button{width:74px;height:74px;border-radius:50%;border:3px solid #9fb2e0;background:#1b2542;color:#fff;font:700 22px system-ui,sans-serif;touch-action:none;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+#botoes small{font-size:10px;font-weight:600;margin-top:3px}
+#bB{margin-top:34px}
+/* Celular deitado: controles por cima das laterais do jogo, sem roubar altura */
+@media (orientation:landscape) and (max-height:520px){
+  #topo{position:fixed;top:env(safe-area-inset-top,0);left:env(safe-area-inset-left,0);width:auto;z-index:5;padding:6px}
+  #stat{display:none}
+  #palco{height:100%}
+  #cv{height:100%;width:auto;max-width:100%}
+  body.toque #toque{position:fixed;left:0;right:0;bottom:0;padding:0 calc(10px + env(safe-area-inset-right,0)) 10px calc(10px + env(safe-area-inset-left,0));pointer-events:none;z-index:4}
+  #toque>*{pointer-events:auto}
+  #cruz{width:132px;height:132px}
+  #cruz button{width:46px;height:46px;background:rgba(27,37,66,.72)}
+  #cruz [data-d=up]{left:43px}#cruz [data-d=down]{left:43px}#cruz [data-d=left]{top:43px}#cruz [data-d=right]{top:43px}
+  #botoes button{width:64px;height:64px;background:rgba(27,37,66,.72)}
+}
+#aviso{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#121a2e;border:2px solid #f2c230;border-radius:10px;padding:8px 14px;font-size:14px;z-index:9}
+#aviso[hidden]{display:none}
+</style>
+</head>
+<body>
+<script type="module" src="/src/game-audio.js"></script>
+<div id="topo">
+  <button class="btn" id="bMenu" aria-label="Pausar">☰</button>
+  <div id="stat">Eude · A Fuga de Ir Hevel</div>
+</div>
+<div id="palco">
+  <canvas id="cv" width="720" height="480" tabindex="0" aria-label="Eude, fase furtiva A Fuga de Ir Hevel"></canvas>
+
+  <div class="ov" id="ovInicio">
+    <div class="card">
+      <h1>Eude</h1>
+      <p><b>A Fuga de Ir Hevel</b></p>
+      <p>Madrugada. Eude precisa sair da cidade sem ser visto e chegar à carroça de Kohelet no portão leste.</p>
+      <ul>
+        <li><b>Mover:</b> setas, WASD, cruz ou direcional</li>
+        <li><b>Agachar (segurar):</b> B · teclas X, K, Shift, Q ou L</li>
+        <li><b>Esconder / entrar na carroça:</b> A · teclas Z, J ou Espaço</li>
+        <li><b>Pausar:</b> Esc, Start ou ☰</li>
+      </ul>
+      <div class="acoes"><button class="btn pri" id="bComecar">Começar</button></div>
+    </div>
+  </div>
+
+  <div class="ov" id="ovPausa" hidden>
+    <div class="card">
+      <h2>Pausa</h2>
+      <div class="acoes">
+        <button class="btn pri" id="bContinuar">Continuar</button>
+        <button class="btn" id="bReiniciar">Reiniciar a fase</button>
+        <button class="btn" id="bCampanha">Ir para a campanha</button>
+        <button class="btn" id="bPortal">Voltar ao Gileade Games</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="ov" id="ovFim" hidden>
+    <div class="card">
+      <h2>Fase concluída</h2>
+      <p id="fimTxt">Eude passou pelo portão leste com Kohelet.</p>
+      <div class="acoes">
+        <button class="btn pri" id="bDeNovo">Jogar de novo</button>
+        <button class="btn" id="bCampanha2">Ir para a campanha</button>
+        <button class="btn" id="bPortal2">Voltar ao Gileade Games</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toque">
+  <div id="cruz">
+    <button data-d="up" aria-label="Cima">▲</button>
+    <button data-d="left" aria-label="Esquerda">◀</button>
+    <button data-d="right" aria-label="Direita">▶</button>
+    <button data-d="down" aria-label="Baixo">▼</button>
+  </div>
+  <div id="botoes">
+    <button id="bB" aria-label="B, agachar">B<small>agachar</small></button>
+    <button id="bA" aria-label="A, esconder">A<small>esconder</small></button>
+  </div>
+</div>
+<div id="aviso" hidden></div>
+
+<script src="/jogar/furtivo-v1.js"></script>
+<script>
+(function(){
+  'use strict';
+  var PORTAL='https://gileadegames.vercel.app';
+  var cv=document.getElementById('cv'),cx=cv.getContext('2d');
+  cx.imageSmoothingEnabled=false;
+  var $=function(id){return document.getElementById(id)};
+  var ovInicio=$('ovInicio'),ovPausa=$('ovPausa'),ovFim=$('ovFim');
+  var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var retrato=new Image();retrato.src='/brand/bet-chai-retrato-guer-v1.webp';
+  var estado='inicio'; // inicio | jogando | pausa | fim
+  var last=0;
+
+  window.gameAsset=function(u){return u};
+  // Nesta página avulsa o herói se chama Eude (na campanha segue o nome do jogador).
+  window.campaignName='Eude';
+
+  if(('ontouchstart' in window)||navigator.maxTouchPoints>0||matchMedia('(pointer: coarse)').matches)document.body.classList.add('toque');
+
+  function F(){return window.FURTIVO}
+  function some(){ovInicio.hidden=true;ovPausa.hidden=true;ovFim.hidden=true}
+  function foco(el){setTimeout(function(){el&&el.focus()},0)}
+
+  function comecar(){
+    some();estado='jogando';
+    F().iniciar({cv:cv,cx:cx,stat:$('stat'),reduce:reduce,retrato:retrato});
+    cv.focus();
+  }
+  function pausar(){
+    if(estado!=='jogando')return;
+    estado='pausa';F().resetInput();soltarToque();ovPausa.hidden=false;foco($('bContinuar'));
+  }
+  function continuar(){if(estado!=='pausa')return;some();estado='jogando';last=0;cv.focus()}
+  function reiniciar(){some();estado='jogando';F().reiniciar();last=0;cv.focus()}
+  function irCampanha(){location.href='https://a-ultima-jornada.vercel.app/jogar/'}
+  function irPortal(){location.href=PORTAL}
+
+  window.BEAT_ONCLEAR=function(){
+    estado='fim';F().resetInput();soltarToque();ovFim.hidden=false;foco($('bDeNovo'));
+  };
+
+  $('bComecar').onclick=comecar;
+  $('bContinuar').onclick=continuar;
+  $('bReiniciar').onclick=reiniciar;
+  $('bDeNovo').onclick=reiniciar;
+  $('bCampanha').onclick=irCampanha;$('bCampanha2').onclick=irCampanha;
+  $('bPortal').onclick=irPortal;$('bPortal2').onclick=irPortal;
+  $('bMenu').onclick=function(){estado==='pausa'?continuar():pausar()};
+
+  // ---------- Teclado ----------
+  var DIR={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',W:'up',s:'down',S:'down',a:'left',A:'left',d:'right',D:'right'};
+  document.addEventListener('keydown',function(e){
+    if(e.ctrlKey||e.metaKey||e.altKey)return;
+    var k=e.key;
+    if(k==='Escape'||k==='Enter'&&estado==='jogando'){e.preventDefault();estado==='pausa'?continuar():pausar();return}
+    if(estado==='inicio'&&(k==='Enter'||k===' '||/^[zj]$/i.test(k))){e.preventDefault();comecar();return}
+    if(estado!=='jogando')return;
+    if(DIR[k]){e.preventDefault();F().held[DIR[k]]=1;return}
+    if(/^(z|j| )$/i.test(k)){e.preventDefault();if(!e.repeat)F().actReq=.2;return}
+    if(/^(x|k|shift|q|l)$/i.test(k)){e.preventDefault();F().crouch=1}
+  });
+  document.addEventListener('keyup',function(e){
+    var f=F();if(!f)return;var k=e.key;
+    if(DIR[k])f.held[DIR[k]]=0;
+    if(/^(x|k|shift|q|l)$/i.test(k))f.crouch=0;
+  });
+  window.addEventListener('blur',function(){F()&&F().resetInput();soltarToque();pausar()});
+  document.addEventListener('visibilitychange',function(){if(document.hidden)pausar()});
+
+  // ---------- Toque ----------
+  var cruz=$('cruz'),dedoCruz=null,bA=$('bA'),bB=$('bB'),dedoB=null;
+  function dirsDoPonto(x,y){
+    var r=cruz.getBoundingClientRect(),dx=x-(r.left+r.width/2),dy=y-(r.top+r.height/2),out=[];
+    if(Math.hypot(dx,dy)<14)return out;
+    var ang=Math.atan2(dy,dx),oit=Math.round(ang/(Math.PI/4));oit=(oit+8)%8;
+    var m=[['right'],['right','down'],['down'],['down','left'],['left'],['left','up'],['up'],['up','right']];
+    return m[oit];
+  }
+  function marcaCruz(lista){
+    var f=F();['up','down','left','right'].forEach(function(d){
+      var on=lista.indexOf(d)>=0;if(f)f.held[d]=on&&estado==='jogando'?1:0;
+      cruz.querySelector('[data-d='+d+']').classList.toggle('on',on);
+    });
+  }
+  function soltarToque(){dedoCruz=null;dedoB=null;marcaCruz([]);bB.classList.remove('on');bA.classList.remove('on');if(F())F().crouch=0}
+  cruz.addEventListener('pointerdown',function(e){e.preventDefault();dedoCruz=e.pointerId;try{cruz.setPointerCapture(e.pointerId)}catch(_){}marcaCruz(dirsDoPonto(e.clientX,e.clientY))});
+  cruz.addEventListener('pointermove',function(e){if(e.pointerId!==dedoCruz)return;e.preventDefault();marcaCruz(dirsDoPonto(e.clientX,e.clientY))});
+  ['pointerup','pointercancel','lostpointercapture'].forEach(function(n){cruz.addEventListener(n,function(e){if(e.pointerId!==dedoCruz)return;dedoCruz=null;marcaCruz([])})});
+  bA.addEventListener('pointerdown',function(e){e.preventDefault();bA.classList.add('on');if(estado==='inicio'){comecar();return}if(estado==='jogando')F().actReq=.2});
+  ['pointerup','pointercancel','pointerleave'].forEach(function(n){bA.addEventListener(n,function(){bA.classList.remove('on')})});
+  bB.addEventListener('pointerdown',function(e){e.preventDefault();dedoB=e.pointerId;try{bB.setPointerCapture(e.pointerId)}catch(_){}bB.classList.add('on');if(estado==='jogando')F().crouch=1});
+  ['pointerup','pointercancel','lostpointercapture'].forEach(function(n){bB.addEventListener(n,function(e){if(e.pointerId!==dedoB)return;dedoB=null;bB.classList.remove('on');if(F())F().crouch=0})});
+  document.addEventListener('contextmenu',function(e){if(e.target.closest('#toque,#cv'))e.preventDefault()});
+
+  // ---------- Controle (gamepad) ----------
+  var gpAnt={};
+  function borda(id,v){var a=gpAnt[id];gpAnt[id]=v;return v&&!a}
+  function lerControle(){
+    var pads=navigator.getGamepads?navigator.getGamepads():[],pad=null;
+    for(var i=0;i<pads.length;i++)if(pads[i]&&pads[i].connected){pad=pads[i];break}
+    if(!pad)return;
+    var b=function(i){return !!(pad.buttons[i]&&pad.buttons[i].pressed)};
+    var ax=pad.axes[0]||0,ay=pad.axes[1]||0;
+    var d={up:b(12)||ay<-.45,down:b(13)||ay>.45,left:b(14)||ax<-.45,right:b(15)||ax>.45};
+    var aE=borda('a',b(0)),startE=borda('start',b(9)),upE=borda('up',d.up),downE=borda('down',d.down);
+    if(document.body.classList.contains('toque')&&pad)document.body.classList.remove('toque');
+    if(estado==='jogando'){
+      var f=F();f.padHeld={up:d.up?1:0,down:d.down?1:0,left:d.left?1:0,right:d.right?1:0};
+      if(aE)f.actReq=.2;
+      f.padCrouch=(b(1)||b(4)||b(6))?1:0;
+      if(startE)pausar();
+      return;
+    }
+    // Navegação nos menus
+    var ov=[ovInicio,ovPausa,ovFim].filter(function(o){return !o.hidden})[0];
+    if(!ov)return;
+    var itens=[].slice.call(ov.querySelectorAll('button')),i=itens.indexOf(document.activeElement);
+    if(upE||downE){i=i<0?0:(i+(downE?1:-1)+itens.length)%itens.length;itens[i].focus()}
+    if(aE){(itens[i]||itens[0]).click()}
+    if(startE&&estado==='pausa')continuar();
+    if(borda('b',b(1))&&estado==='pausa')continuar();
+  }
+
+  // ---------- Botão Voltar (Android / navegador) ----------
+  var avisoT=0,saidaArmada=false;
+  function aviso(t){var a=$('aviso');a.textContent=t;a.hidden=false;clearTimeout(avisoT);avisoT=setTimeout(function(){a.hidden=true},2000)}
+  history.pushState({furtivo:1},'');
+  window.addEventListener('popstate',function(){
+    if(estado==='jogando'){pausar();history.pushState({furtivo:1},'');return}
+    if(estado==='pausa'){continuar();history.pushState({furtivo:1},'');return}
+    if(!saidaArmada){saidaArmada=true;aviso('Toque novamente para sair');history.pushState({furtivo:1},'');setTimeout(function(){saidaArmada=false},2000);return}
+    history.back();
+  });
+
+  // ---------- Laço ----------
+  function quadro(ts){
+    lerControle();
+    var t=ts/1000,dt=last?Math.min(.05,t-last):.016;last=t;
+    if(estado==='jogando'||estado==='fim')F().frame(t,dt);
+    requestAnimationFrame(quadro);
+  }
+  // Tela de fundo antes de começar
+  cx.fillStyle='#0b0f1a';cx.fillRect(0,0,720,480);
+  requestAnimationFrame(quadro);
+  foco($('bComecar'));
+
+  // Ganchos para teste automatizado
+  window.__furtivoAvulso={estado:function(){return estado},comecar:comecar,pausar:pausar,continuar:continuar};
+})();
+</script>
+</body>
+</html>
